@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tic Tac Toe</title>
+<style>
+body { font-family: Arial, sans-serif; text-align: center; background-color: #f0f0f0; }
+h1 { margin-top: 20px; }
+#board { display: grid; grid-template-columns: repeat(3, 1fr); max-width: 300px; margin: 30px auto; gap: 5px; position: relative; }
+.cell { width: 100%; padding-top: 100%; position: relative; background-color: #fff; border: 2px solid #000; cursor: pointer; }
+.cell span { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 3rem; }
+#status { margin-top: 20px; font-size: 20px; }
+button { margin-top: 20px; padding: 10px 20px; font-size: 16px; cursor: pointer; }
+.line { position: absolute; background-color: red; height: 6px; transform-origin: left center; animation: blink 0.5s infinite; z-index: 2; }
+@keyframes blink { 0%,50%,100% {opacity:1;} 25%,75% {opacity:0;} }
+</style>
+</head>
+<body>
+<h1>Tic Tac Toe</h1>
+<div id="board"></div>
+<div id="status"></div>
+<button id="reset">Reset Game</button>
+<script>
+const board = document.getElementById('board');
+const status = document.getElementById('status');
+const reset = document.getElementById('reset');
+let cells = [];
+let turn = 'X';
+let gameOver = false;
+
+function createBoard() {
+    board.innerHTML = '';
+    cells = [];
+    for(let i=0;i<9;i++){
+        const cell = document.createElement('div');
+        cell.classList.add('cell');
+        const span = document.createElement('span');
+        cell.appendChild(span);
+        cell.addEventListener('click', () => makeMove(i));
+        board.appendChild(cell);
+        cells.push(cell);
+    }
+    status.textContent = "Turn: X";
+    turn = 'X';
+    gameOver = false;
+}
+
+function makeMove(i){
+    const span = cells[i].querySelector('span');
+    if(span.textContent || gameOver) return;
+    span.textContent = turn;
+    const winnerLine = checkWinner();
+    if(winnerLine){
+        drawLine(winnerLine);
+        status.textContent = turn + " wins!";
+        gameOver = true;
+        return;
+    }
+    if(cells.every(c => c.querySelector('span').textContent)) {
+        status.textContent = "Draw!";
+        gameOver = true;
+        return;
+    }
+    turn = turn === 'X' ? 'O' : 'X';
+    status.textContent = "Turn: " + turn;
+}
+
+function checkWinner(){
+    const combos = [
+        [0,1,2],[3,4,5],[6,7,8],
+        [0,3,6],[1,4,7],[2,5,8],
+        [0,4,8],[2,4,6]
+    ];
+    for(let combo of combos){
+        const [a,b,c] = combo;
+        const spanA = cells[a].querySelector('span').textContent;
+        if(spanA && spanA === cells[b].querySelector('span').textContent && spanA === cells[c].querySelector('span').textContent) return combo;
+    }
+    return null;
+}
+
+function drawLine([a,b,c]){
+    const line = document.createElement('div');
+    line.classList.add('line');
+    const rectA = cells[a].getBoundingClientRect();
+    const rectC = cells[c].getBoundingClientRect();
+    const boardRect = board.getBoundingClientRect();
+
+    const startX = rectA.left + rectA.width/2 - boardRect.left;
+    const startY = rectA.top + rectA.height/2 - boardRect.top;
+    const endX = rectC.left + rectC.width/2 - boardRect.left;
+    const endY = rectC.top + rectC.height/2 - boardRect.top;
+
+    const dx = endX - startX;
+    const dy = endY - startY;
+    const length = Math.sqrt(dx*dx + dy*dy);
+    const angle = Math.atan2(dy, dx) * 180 / Math.PI;
+
+    line.style.width = length + 'px';
+    line.style.top = startY - 3 + 'px';
+    line.style.left = startX + 'px';
+    line.style.transform = `rotate(${angle}deg)`;
+
+    board.appendChild(line);
+}
+
+reset.addEventListener('click', createBoard);
+createBoard();
+</script>
+</body>
+</html>
